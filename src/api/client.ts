@@ -1,8 +1,6 @@
 import type {PostgrestError} from "@supabase/postgrest-js";
-import {publicDb} from "@/api/supabase";
-import {AUTHOR_COLUMNS, BOOK_COLUMNS, type AuthorRow, type BookRow} from "@/api/rows";
+import {fetchCatalogue} from "@/api/catalogue.source";
 import type {Author, Book} from "@/api/types";
-import {mapAuthorRow, mapBookRow} from "@/helpers/rows";
 import {CATALOGUE_TTL_MS} from "@/constants/other";
 import {isLocalStorageAvailable, storageGet, storageRemove, storageSet} from "@/lib/localStorage";
 
@@ -69,13 +67,8 @@ export const onCatalogueRefresh = (listener: () => void) => {
     return () => void refreshListeners.delete(listener);
 };
 
-// Public data: read with the anon key, without waiting for the stored session to be restored or refreshed.
 const loadCatalogue = async (): Promise<Catalogue> => {
-    const [authors, books] = await Promise.all([
-        publicDb.from("authors").select(AUTHOR_COLUMNS).order("position").returns<AuthorRow[]>(),
-        publicDb.from("books").select(BOOK_COLUMNS).order("position").returns<BookRow[]>(),
-    ]);
-    const data = {authors: unwrap(authors).map(mapAuthorRow), books: unwrap(books).map(mapBookRow)};
+    const data = await fetchCatalogue();
     writeStored(data);
     return data;
 };

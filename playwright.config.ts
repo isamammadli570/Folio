@@ -3,8 +3,8 @@ import {defineConfig, devices} from "@playwright/test";
 const PORT = 5199;
 
 /**
- * End-to-end checks of the public shop against the real Supabase project in `.env.local`. They only read the
- * catalogue and use the cart in local storage; no order, account or review is ever written.
+ * End-to-end checks of the public shop, against the Supabase project in `.env.local` or, without one, the demo build
+ * (src/api/demo). They only read the catalogue and use the cart in local storage; no order, account or review is written.
  */
 export default defineConfig({
     testDir: "./e2e",

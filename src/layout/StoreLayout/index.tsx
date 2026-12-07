@@ -4,6 +4,8 @@ import {useTranslation} from "react-i18next";
 import {Header} from "@/layout/StoreLayout/Header";
 import {AccountMenu, CartDrawer, MenuSheet, SearchDialog} from "@/layout/StoreLayout/overlays";
 import {Footer} from "@/layout/StoreLayout/Footer";
+import {IS_DEMO} from "@/constants/demo";
+import {DemoBanner} from "@/widgets/DemoBanner";
 import {useHotkey} from "@/hooks/useHotkey";
 import {useShelfSync} from "@/hooks/useShelfSync";
 import {useCartDrawer} from "@/hooks/useCart";
@@ -30,6 +32,7 @@ export const StoreLayout = () => {
     return (
         <div className="flex min-h-dvh flex-col">
             <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-accent focus:px-4 focus:py-2 focus:text-accent-ink">{t("skipToContent")}</a>
+            {IS_DEMO && <DemoBanner/>}
             <Header onOpenMenu={() => setMenuOpen(true)} onOpenSearch={() => setSearchOpen(true)}/>
             <main id="main" className="flex-1 overflow-x-clip">
                 <Outlet/>

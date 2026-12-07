@@ -1,3 +1,4 @@
+import type {RealtimeChannel} from "@supabase/realtime-js";
 import {getCatalogue, invalidateCatalogue, unwrap} from "@/api/client";
 import {supabase} from "@/api/supabase";
 import {ORDER_COLUMNS, type OrderRow} from "@/api/rows";
@@ -109,4 +110,30 @@ export const getCustomers = async (): Promise<Customer[]> => {
         spent: Number(row.spent),
         lastOrderAt: row.last_order_at,
     }));
+};
+
+export type NewOrder = {number: string; firstName: string; total: number};
+
+/**
+ * Calls `listener` for every order placed while it is subscribed, by Supabase Realtime. Row-level security still
+ * applies, so only admins receive the rows. Realtime is loaded on first use, never with the storefront. Returns the unsubscribe.
+ */
+export const subscribeToNewOrders = (listener: (order: NewOrder) => void): (() => void) => {
+    let isCancelled = false;
+    let channel: RealtimeChannel | null = null;
+    void import("@/api/supabaseAdmin").then(({realtime}) => {
+        if (isCancelled) return;
+        channel = realtime
+            .channel("admin-orders")
+            .on("postgres_changes", {event: "INSERT", schema: "public", table: "orders"}, ({new: order}) => {
+                const row = order as {number: string; first_name: string; total: number | string};
+                listener({number: row.number, firstName: row.first_name, total: Number(row.total)});
+            })
+            .subscribe();
+    });
+    return () => {
+        isCancelled = true;
+        const current = channel;
+        if (current) void import("@/api/supabaseAdmin").then(({realtime}) => realtime.removeChannel(current));
+    };
 };

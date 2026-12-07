@@ -1,5 +1,5 @@
 import type {Author} from "@/api/types";
-import {l} from "@/data/localized";
+import {l} from "./localized";
 
 /**
  * The local stand-in for the `authors` table. Phase 2 moves these rows to Supabase; the shape stays the same.

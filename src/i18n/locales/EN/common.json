@@ -133,5 +133,10 @@
         "copied": "Copied",
         "orderCopied": "Order number copied",
         "copyFailed": "Could not copy"
+    },
+    "demo": {
+        "badge": "Demo",
+        "text": "This is a portfolio demo: accounts, orders and reviews are stored only in your browser.",
+        "tryAccounts": "Sign in with a ready-made account"
     }
 }

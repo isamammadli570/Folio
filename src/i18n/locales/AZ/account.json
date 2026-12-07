@@ -72,10 +72,18 @@
             "over_request_rate_limit": "Çox sayda cəhd. Bir az gözləyin",
             "default": "Nəsə alınmadı. Yenidən cəhd edin",
             "provider_disabled": "Google ilə giriş hələ aktiv deyil",
-            "validation_failed": "Google ilə giriş hələ aktiv deyil"
+            "validation_failed": "Google ilə giriş hələ aktiv deyil",
+            "demo_unavailable": "Bu funksiya demo versiyada işləmir"
         },
         "google": "Google ilə davam et",
-        "or": "və ya"
+        "or": "və ya",
+        "demo": {
+            "title": "Demo hesablar",
+            "text": "Bir kliklə oxucu və ya admin kimi daxil olun, ya da istənilən email ilə yeni hesab yaradın. Hər şey bu brauzerdə qalır.",
+            "reader": "Oxucu kimi",
+            "admin": "Admin kimi",
+            "reset": "Demo məlumatlarını sıfırla"
+        }
     },
     "nav": {
         "title": "Kabinet",

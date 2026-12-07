@@ -1,5 +1,5 @@
 import type {Book} from "@/api/types";
-import {l} from "@/data/localized";
+import {l} from "./localized";
 
 /**
  * The local stand-in for the `books` table: 60 titles, 15 in each category. Prices are in manat.

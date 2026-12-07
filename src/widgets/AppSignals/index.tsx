@@ -1,6 +1,6 @@
 import {useEffect} from "react";
 import {toast} from "sonner";
-import {supabase} from "@/api/supabase";
+import {onSessionChange} from "@/api/session";
 import {OAUTH_PENDING_KEY} from "@/constants/other";
 import {userIdentity} from "@/helpers/user";
 import i18n from "@/i18n";
@@ -19,7 +19,7 @@ export const AppSignals = () => {
         window.addEventListener("offline", offline);
         window.addEventListener("online", online);
 
-        const {data} = supabase.auth.onAuthStateChange((event, session) => {
+        const stopListening = onSessionChange((event, session) => {
             // The session from Google may already be in place when this listener attaches (INITIAL_SESSION) or arrive just after (SIGNED_IN).
             if ((event !== "SIGNED_IN" && event !== "INITIAL_SESSION") || !session) return;
             try {
@@ -36,7 +36,7 @@ export const AppSignals = () => {
         return () => {
             window.removeEventListener("offline", offline);
             window.removeEventListener("online", online);
-            data.subscription.unsubscribe();
+            stopListening();
         };
     }, []);
 

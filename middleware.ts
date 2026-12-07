@@ -1,10 +1,13 @@
 // Vercel Routing Middleware. Chat apps and social sites read a shared link's <head> without running JavaScript, so this
-// runs on the server for book and author pages only: it fetches the built index.html, looks the book or author up in
-// Supabase and swaps the default share tags for the page's own title, text and preview image (public/og/…).
+// runs on the server for book and author pages only: it fetches the built index.html, looks the book or author up (in
+// Supabase when the project is connected, otherwise in the catalogue bundled from src/data) and swaps the default share
+// tags for the page's own title, text and preview image (public/og/…).
 // The page itself is unchanged; the SPA boots as usual. Any failure falls back to the default tags.
 // Only link-preview bots and crawlers need this: a reader's browser goes straight to the static index.html, so their
 // first byte never waits on the two lookups below.
 import {replaceShareBlock, shareTags, type ShareInfo} from "./src/helpers/share.js";
+import {AUTHORS} from "./src/data/authors.js";
+import {BOOKS} from "./src/data/books.js";
 
 export const config = {
     // Only clean ids: /authors/plato.webp and other files never reach this code.
@@ -21,6 +24,21 @@ type Localized = {az: string};
 type BookRow = {id: string; title: Localized; description: Localized; author: {name: Localized} | null};
 type AuthorRow = {id: string; name: Localized; bio: Localized; movement: Localized; portrait: string | null};
 
+/** The same rows from the bundled catalogue: the demo build has no database, and its catalogue starts from src/data. */
+const bundledBook = (id: string): BookRow | null => {
+    const book = BOOKS.find((item) => item.id === id);
+    if (!book) return null;
+    const author = AUTHORS.find((item) => item.id === book.authorId);
+    return {id: book.id, title: book.title, description: book.description, author: author ? {name: author.name} : null};
+};
+
+const bundledAuthor = (id: string): AuthorRow | null => {
+    const author = AUTHORS.find((item) => item.id === id);
+    return author ? {id: author.id, name: author.name, bio: author.bio, movement: author.movement, portrait: author.portrait ?? null} : null;
+};
+
+const hasSupabase = () => Boolean(process.env.VITE_SUPABASE_URL && process.env.VITE_SUPABASE_ANON_KEY && process.env.VITE_DEMO_MODE !== "true");
+
 const supabase = async <TRow>(path: string): Promise<TRow | null> => {
     const base = (process.env.VITE_SUPABASE_URL ?? "").replace(/\/+$/, "").replace(/\/rest\/v1$/, "");
     const key = process.env.VITE_SUPABASE_ANON_KEY ?? "";
@@ -34,7 +52,7 @@ const supabase = async <TRow>(path: string): Promise<TRow | null> => {
 const describe = async (kind: string, id: string, origin: string): Promise<ShareInfo | null> => {
     const url = `${origin}/${kind}/${id}`;
     if (kind === "books") {
-        const book = await supabase<BookRow>(`books?id=eq.${encodeURIComponent(id)}&select=id,title,description,author:authors(name)`);
+        const book = hasSupabase() ? await supabase<BookRow>(`books?id=eq.${encodeURIComponent(id)}&select=id,title,description,author:authors(name)`) : bundledBook(id);
         if (!book) return null;
         const author = book.author?.name.az;
         return {
@@ -45,7 +63,7 @@ const describe = async (kind: string, id: string, origin: string): Promise<Share
             type: "book",
         };
     }
-    const author = await supabase<AuthorRow>(`authors?id=eq.${encodeURIComponent(id)}&select=id,name,bio,movement,portrait`);
+    const author = hasSupabase() ? await supabase<AuthorRow>(`authors?id=eq.${encodeURIComponent(id)}&select=id,name,bio,movement,portrait`) : bundledAuthor(id);
     if (!author) return null;
     return {
         title: `${author.name.az} — Folio`,

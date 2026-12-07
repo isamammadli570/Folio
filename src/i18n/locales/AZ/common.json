@@ -133,5 +133,10 @@
         "copied": "Kopyalandı",
         "orderCopied": "Sifariş nömrəsi kopyalandı",
         "copyFailed": "Kopyalamaq alınmadı"
+    },
+    "demo": {
+        "badge": "Demo",
+        "text": "Bu, portfolio üçün demo versiyadır: hesablar, sifarişlər və rəylər yalnız sizin brauzerinizdə saxlanılır.",
+        "tryAccounts": "Hazır hesabla daxil olun"
     }
 }

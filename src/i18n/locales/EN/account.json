@@ -72,10 +72,18 @@
             "over_request_rate_limit": "Too many attempts. Please wait a moment",
             "default": "Something went wrong. Please try again",
             "provider_disabled": "Google sign-in is not enabled yet",
-            "validation_failed": "Google sign-in is not enabled yet"
+            "validation_failed": "Google sign-in is not enabled yet",
+            "demo_unavailable": "This isn't available in the demo version"
         },
         "google": "Continue with Google",
-        "or": "or"
+        "or": "or",
+        "demo": {
+            "title": "Demo accounts",
+            "text": "Sign in as a reader or as the admin in one click, or create an account with any email. Everything stays in this browser.",
+            "reader": "As reader",
+            "admin": "As admin",
+            "reset": "Reset demo data"
+        }
     },
     "nav": {
         "title": "Account",

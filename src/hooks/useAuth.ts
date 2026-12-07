@@ -1,6 +1,6 @@
 import {useSyncExternalStore} from "react";
 import type {Session, User} from "@supabase/auth-js";
-import {supabase} from "@/api/supabase";
+import {onSessionChange, readSession} from "@/api/session";
 
 type AuthState = {session: Session | null; user: User | null; isReady: boolean};
 
@@ -8,7 +8,7 @@ let state: AuthState = {session: null, user: null, isReady: false};
 const listeners = new Set<() => void>();
 
 // One listener for the whole app; it fires INITIAL_SESSION first, so `isReady` turns true once the stored session is read.
-supabase.auth.onAuthStateChange((_event, session) => {
+onSessionChange((_event, session) => {
     state = {session, user: session?.user ?? null, isReady: true};
     listeners.forEach((listener) => listener());
 });
@@ -26,6 +26,5 @@ export const useAuth = () => useSyncExternalStore(subscribe, getState, getState)
 /** The current user outside React (route loaders). Waits for the stored session to be read. */
 export const getCurrentUser = async (): Promise<User | null> => {
     if (state.isReady) return state.user;
-    const {data} = await supabase.auth.getSession();
-    return data.session?.user ?? null;
+    return (await readSession())?.user ?? null;
 };
